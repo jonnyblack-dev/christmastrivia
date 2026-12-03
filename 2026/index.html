@@ -327,7 +327,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .title-slide .inner{z-index:3}
 
 #confer-btn{position:absolute;right:140px;bottom:12px;z-index:31;border:1px solid rgba(232,181,71,.45);background:rgba(10,30,20,.7);color:var(--gold-soft);font-weight:700;font-size:17px;padding:7px 14px;border-radius:30px;cursor:pointer;opacity:.55;transition:opacity .3s}
-#confer-btn:hover{opacity:1}#confer-btn.on{opacity:.9;border-color:#7CD36B;color:#cfeec4}
+#volup-btn{position:absolute;right:370px;bottom:12px;z-index:31;border:1px solid #7CD36B;background:rgba(10,30,20,.8);color:#cfeec4;font-weight:800;font-size:17px;padding:7px 16px;border-radius:30px;cursor:pointer;opacity:.85}#volup-btn:hover{opacity:1}#confer-btn:hover{opacity:1}#confer-btn.on{opacity:.9;border-color:#7CD36B;color:#cfeec4}
 </style>
 </head>
 <body>
@@ -430,9 +430,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 
 <!-- ═════════ PRESENTER ═════════ -->
 <section id="view-present" class="hidden">
-  <div id="stage"><div id="progress"></div><div id="hud"></div><button id="sp-chip" class="hidden"></button><button id="confer-btn" class="hidden"></button></div>
+  <div id="stage"><div id="progress"></div><div id="hud"></div><button id="sp-chip" class="hidden"></button><button id="confer-btn" class="hidden"></button><button id="volup-btn" class="hidden">🔊 Music up</button></div>
   <div id="grid"><h2>Jump to a slide</h2><div class="hint">Click a slide to go there. Press G or Esc to close.</div><div class="cells" id="grid-cells"></div></div>
-  <div id="help"><b>→ / Space / click</b> next &nbsp; <b>←</b> back<br><b>G</b> slide list &nbsp; <b>F</b> full screen &nbsp; <b>B</b> black screen<br><b>R</b> restart this slide &nbsp; <b>P</b> replay song &nbsp; <b>S</b> stop music<br><b>[ ]</b> move song start back / forward 5 s<br><b>M</b> sound effects on / off<br><b>C</b> confer music on / off &nbsp; <b>V</b> music up now<br><b>?</b> hide this help</div>
+  <div id="help"><b>→ / Space / click</b> next &nbsp; <b>←</b> back<br><b>G</b> slide list &nbsp; <b>F</b> full screen &nbsp; <b>B</b> black screen<br><b>R</b> restart this slide &nbsp; <b>P</b> replay song &nbsp; <b>S</b> stop music<br><b>[ ]</b> move song start back / forward 5 s<br><b>M</b> sound effects on / off<br><b>C</b> confer music on / off &nbsp; <b>V</b> / 🔊 music up (again = louder)<br><b>?</b> hide this help</div>
 </section>
 
 <div class="sync" id="sync"><i></i><span>Connecting…</span></div>
@@ -836,7 +836,7 @@ const Present={
     $$(".pic[data-step]").forEach(e=>e.classList.add("pop-in"));
     window.addEventListener("resize",()=>this.fit());
     document.addEventListener("keydown",e=>this.key(e));
-    $("#stage").addEventListener("click",e=>{if(currentView!=="present")return;const b=e.target.closest(".replay,#sp-chip,#confer-btn");if(b){e.stopPropagation();if(b.id==="confer-btn")Music.toggleConfer();else if(b.id==="sp-chip")Music.chipClick();else Music.play(b.dataset.song);return}this.next()});
+    $("#stage").addEventListener("click",e=>{if(currentView!=="present")return;const b=e.target.closest(".replay,#sp-chip,#confer-btn,#volup-btn");if(b){e.stopPropagation();if(b.id==="volup-btn")Music.conferNow();else if(b.id==="confer-btn")Music.toggleConfer();else if(b.id==="sp-chip")Music.chipClick();else Music.play(b.dataset.song);return}this.next()});
     $("#stage").addEventListener("contextmenu",e=>{e.preventDefault();this.prev()});
     let mv;document.addEventListener("mousemove",()=>{$("#view-present").classList.add("cursor");clearTimeout(mv);mv=setTimeout(()=>$("#view-present").classList.remove("cursor"),2000)});
     // grid
@@ -1166,18 +1166,18 @@ const Music={
   },
   bgv:0,
   // ── confer music: quiet while a question is read, louder while the sides talk it over ──
-  confer:lsGet("xmas-confer",true),conferUp:false,cfT:null,
+  confer:lsGet("xmas-confer",true),boost:lsGet("xmas-boost",0),conferUp:false,cfT:null,
   wantsBg(s){return !!(s&&(s.bg||(this.confer&&s.qslide)))},
   isConfer(s){return !!(s&&!s.bg&&s.qslide&&this.confer)},
   conferTick(s,n){clearTimeout(this.cfT);if(!this.isConfer(s))return;this.conferUp=false;if(this.state==="bg")this.bgTo(this.bgLevel());
     if(n>=s.steps)this.cfT=setTimeout(()=>{this.conferUp=true;if(this.state==="bg")this.bgTo(this.bgLevel())},CONFER_DELAY*1000)},
-  conferNow(){const s=Present.slides[Present.idx];if(!this.isConfer(s)){toast("Confer music only plays on question slides");return}clearTimeout(this.cfT);this.conferUp=true;if(this.state==="bg")this.bgTo(this.bgLevel());else this.bgStart()},
+  conferNow(){const s=Present.slides[Present.idx];if(!this.isConfer(s)){toast("Confer music only plays on question slides");return}clearTimeout(this.cfT);if(this.conferUp&&this.state==="bg"){this.boost=Math.min(0.45,(this.boost||0)+0.15);lsSet("xmas-boost",this.boost)}this.conferUp=true;toast("Confer music "+Math.round((CONFER_VOLUME+(this.boost||0))*100)+"%");if(this.state==="bg")this.bgTo(this.bgLevel());else this.bgStart()},
   toggleConfer(){this.confer=!this.confer;lsSet("xmas-confer",this.confer);const s=Present.slides[Present.idx];
-    if(this.confer&&!this.saved()&&SPOTIFY_CLIENT_ID)toast("Confer music on. Connect Spotify on the title slide first");else toast(this.confer?"Confer music on":"Confer music off");
+    if(this.confer&&!this.saved()&&SPOTIFY_CLIENT_ID)toast("Confer music on. Connect Spotify on the title slide first");else toast(this.confer?"Confer music on":"Confer music off");if(!this.confer){this.boost=0;lsSet("xmas-boost",0)}
     if(s&&s.qslide&&!s.bg){if(this.confer){this.conferTick(s,Present.step);this.bgStart()}else if(this.state==="bg")this.bgStop()}
     this.conferBtn();this.hud(s)},
-  conferBtn(){const b=$("#confer-btn");if(!b)return;const show=!!(SPOTIFY_CLIENT_ID&&BG_PLAYLIST);b.classList.toggle("hidden",!show);b.classList.toggle("on",this.confer);b.textContent=this.confer?"🎄 Confer music: on":"🎄 Confer music: off"},
-  bgLevel(){const cs=Present.built&&Present.slides[Present.idx];if(this.isConfer(cs))return this.conferUp?CONFER_VOLUME:DUCK_VOLUME;return cs&&cs.bgVol!=null?cs.bgVol:BG_VOLUME},
+  conferBtn(){const b=$("#confer-btn");if(!b)return;const show=!!(SPOTIFY_CLIENT_ID&&BG_PLAYLIST);b.classList.toggle("hidden",!show);b.classList.toggle("on",this.confer);b.textContent=this.confer?"🎄 Confer music: on":"🎄 Confer music: off";const u=$("#volup-btn");if(u)u.classList.toggle("hidden",!(show&&this.isConfer(Present.slides[Present.idx])))},
+  bgLevel(){const cs=Present.built&&Present.slides[Present.idx];if(this.isConfer(cs))return this.conferUp?Math.min(0.9,CONFER_VOLUME+(this.boost||0)):DUCK_VOLUME;return cs&&cs.bgVol!=null?cs.bgVol:BG_VOLUME},
   bgTo(target){clearInterval(this.fadeTimer);const step=0.02;this.fadeTimer=setInterval(()=>{let v=this.bgv;v=v<target?Math.min(target,v+step):Math.max(target,v-step);this.bgv=v;this.vol(v);if(v===target)clearInterval(this.fadeTimer)},120)},
   async bgStop(){
     if(this.state!=="bg")return;clearInterval(this.fadeTimer);this.state="fading";
