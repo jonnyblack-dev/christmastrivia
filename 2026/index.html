@@ -328,6 +328,22 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 
 #confer-btn{position:absolute;right:140px;bottom:12px;z-index:31;border:1px solid rgba(232,181,71,.45);background:rgba(10,30,20,.7);color:var(--gold-soft);font-weight:700;font-size:17px;padding:7px 14px;border-radius:30px;cursor:pointer;opacity:.55;transition:opacity .3s}
 #voldn-btn{position:absolute;right:530px;bottom:12px;z-index:31;border:1px solid #7CD36B;background:rgba(10,30,20,.8);color:#cfeec4;font-weight:800;font-size:17px;padding:7px 16px;border-radius:30px;cursor:pointer;opacity:.85}#voldn-btn:hover{opacity:1}#volup-btn{position:absolute;right:370px;bottom:12px;z-index:31;border:1px solid #7CD36B;background:rgba(10,30,20,.8);color:#cfeec4;font-weight:800;font-size:17px;padding:7px 16px;border-radius:30px;cursor:pointer;opacity:.85}#volup-btn:hover{opacity:1}#confer-btn:hover{opacity:1}#confer-btn.on{opacity:.9;border-color:#7CD36B;color:#cfeec4}
+
+canvas#fireworks{position:fixed;inset:0;pointer-events:none;z-index:79}
+.bots-pre{font-family:var(--serif);font-weight:800;font-size:64px;opacity:.35;margin-top:220px;text-align:center}
+.bots-head{text-align:center;margin-top:-10px}
+.bots-head .bh1{font-family:var(--serif);font-weight:900;font-size:112px;line-height:1;color:var(--gold);text-transform:uppercase;letter-spacing:.02em;text-shadow:0 0 30px rgba(255,215,106,.55),0 10px 30px rgba(0,0,0,.5)}
+.bots-head .bh2{font-weight:800;font-size:40px;letter-spacing:.22em;text-transform:uppercase;margin-top:10px}
+.bots-head.on{animation:slam .7s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes slam{0%{transform:scale(3);opacity:0}60%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}
+.teams-vs.bots{margin-top:30px;align-items:stretch}
+.bslot{display:grid;min-height:330px}.bslot>*{grid-area:1/1}
+.bwait{border:4px dashed var(--tc);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:44px;color:#fff;animation:bpulse 1s ease-in-out infinite}
+.bwait b{font-family:var(--serif);font-size:48px}.bwait span{font-size:70px}
+@keyframes bpulse{0%,100%{box-shadow:0 0 0 0 var(--tc);transform:scale(1)}50%{box-shadow:0 0 60px 10px var(--tc);transform:scale(1.03)}}
+.bcard{display:flex;flex-direction:column;justify-content:center}.bcard .tm.big{font-size:40px;margin:0 0 14px}.bcard .tn{font-size:56px}
+.bcard.on{animation:slam .6s cubic-bezier(.2,1.7,.4,1) both}
+.bvs{font-size:150px}.bvs.on{animation:slam .5s cubic-bezier(.2,1.7,.4,1) both}
 </style>
 </head>
 <body>
@@ -759,7 +775,7 @@ function buildSlides(){
 
   add({sec:"Welcome",label:"Title",cls:"title-slide",html:`${bg(QUIZ.titleImg||"bg_tree")}<div class="snow"></div>${titleArt()}<div class="inner" style="display:flex;flex-direction:column;justify-content:center"><div class="kicker">The Red Brick Hotel, Woolloongabba · Saturday 5 December 2026</div><div class="h-xl"><span class="hatword">${SANTA_HAT}Christmas</span><br>Battle of the Sexes</div><div class="lead" style="font-style:italic">Four rounds, one Mega Question, and not a single snowflake</div><div class="row" style="margin-top:46px;gap:30px"><span class="badge" style="font-family:var(--serif);font-size:36px">🎄 Merry Christmas, you animals!</span></div><div class="lead" style="position:absolute;left:0;bottom:0;font-size:30px">Quizmaster: <b style="color:var(--gold)">Jonny Black Magic</b></div></div>`});
   if(SHOW_REGISTER_SLIDE)add({sec:"Welcome",label:"Register your team",kind:"register",html:`<div class="inner"><div class="kicker">Before we start</div><div class="h-l">Register your team</div><div style="display:flex;gap:70px;margin-top:40px;align-items:flex-start"><div><div class="qrbox"><div id="qr"></div></div><div class="lead" style="font-size:24px;margin-top:16px;text-align:center" id="qr-url"></div></div><div style="flex:1"><div class="lead">Scan with your phone, pick a team name, and add both players.</div><div class="teams-grid" id="reg-live" style="grid-template-columns:1fr 1fr;margin-top:34px"></div></div></div></div>`});
-  add({sec:"Welcome",label:"Tonight's teams",kind:"teams",html:`<div class="inner"><div class="h-l">Tonight's teams</div><div id="teams-live"></div></div>`});
+  add({sec:"Welcome",label:"Tonight's teams",kind:"teams",html:`<div class="inner"><div class="bots-pre" data-until="1">Tonight's teams…</div><div class="bots-head" data-step="1"><div class="bh1">Battle of the Sexes!!!</div><div class="bh2">Meet tonight's teams</div></div><div id="teams-live"></div></div>`});
   add({sec:"Welcome",label:"How tonight works",html:`<div class="inner"><div class="h-l">How tonight works</div><div class="rules"><div>
     <div class="step-row" data-step="1"><div class="ic">4</div><div><h3>Four rounds of ten questions</h3><p>Each round ends with a picture round and a music round</p></div></div>
     <div class="step-row" data-step="2"><div class="ic">?</div><div><h3>Mega Question to finish</h3><p>Five clues, one guess per team</p></div></div>
@@ -896,7 +912,12 @@ const Present={
     $$("[data-step]",el).forEach(e=>e.classList.toggle("on",+e.dataset.step<=n));
     $$("[data-only]",el).forEach(e=>e.classList.toggle("on",+e.dataset.only===n));
     $$("[data-until]",el).forEach(e=>e.classList.toggle("gone",n>=+e.dataset.until));
-    if(s.kind==="teams"&&n>0&&!silent){const per=s.per||3,ti=Math.floor((n-1)/per),ph=(n-1)%per,me=this.idx,still=()=>Present.idx===me&&Present.step===n;
+    if(s.kind==="teams"&&s.bots&&n>0&&!silent){const me=this.idx,still=()=>Present.idx===me&&Present.step===n;
+      if(n===1){Music.stop();Sfx.crash(.8);Fireworks.show(7);Sfx.applause(5.5)}
+      if(n===2||n===4){const ti=n===2?0:1;Sfx.roll(1.2);setTimeout(()=>{if(!still())return;Sfx.crash(.6);if((QUIZ.walkonList||[])[ti])Music.play("walk:"+ti)},1200)}
+      if(n===3||n===5){const ti=n===3?0:1;Sfx.fanfare();launchConfetti(260);Fireworks.show(2.5);const c=$$(".bcard",el)[ti];if(c){c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash")}}
+      if(n===6){Music.stop();Sfx.crash(.95);Fireworks.show(3);Sfx.applause(3)}}
+    else if(s.kind==="teams"&&n>0&&!silent){const per=s.per||3,ti=Math.floor((n-1)/per),ph=(n-1)%per,me=this.idx,still=()=>Present.idx===me&&Present.step===n;
       if(ph===0){Music.stop();Sfx.roll(2.2);setTimeout(()=>{if(!still())return;Sfx.crash(.6);if((QUIZ.walkonList||[])[ti])Music.play("walk:"+ti)},2200)}
       if(ph===2){Sfx.roll(1.8);setTimeout(()=>{if(!still())return;Sfx.fanfare();launchConfetti(220);const c=$$(".tcard",el)[ti];if(c){c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash")}},1800)}
       if(ph===3){Music.stop();Sfx.crash(.85)}}
@@ -932,6 +953,11 @@ const Present={
   renderTeams(s){
     const real=S.teams(),teams=real.length?real:defaultTeams(),two=teams.length===2,per=two?4:3;s.per=per;s.steps=two?7:teams.length*3;
     const card=(t,i)=>{const b=i*per;return `<div class="tcard pop-in dly-card" data-step="${b+1}"><div class="ic"><span class="q" data-until="${b+3}">?</span><span class="ic-in dly-name" data-step="${b+3}" style="background:${t.color}">${esc(t.name.trim()[0]||"?").toUpperCase()}</span></div><div class="tmwrap"><div class="tm big mystery" data-until="${b+2}">Who's this?</div><div class="tm big" data-step="${b+2}">${esc(tSide(t)||tLine(t))}</div></div>${tSide(t)&&tPlayers(t).length?`<div class="tplayers" data-step="${b+2}">${esc(tLine(t))}</div>`:""}<div class="tnwrap"><div class="tn mystery" data-until="${b+3}">Team name…</div><div class="tn pop-in dly-name" data-step="${b+3}">${esc(t.name)}</div></div></div>`};
+    if(two){s.per=2;s.bots=true;s.steps=6;
+      const lab=["The Ladies","The Gents"],box=(tm,i)=>{const b=2+i*2;return `<div class="bslot"><div class="bwait" data-step="${b}" data-until="${b+1}" style="--tc:${tm.color}"><span>🎵</span><b>${lab[i]}…</b></div><div class="tcard bcard" data-step="${b+1}"><div class="ic"><span class="ic-in" style="background:${tm.color}">${esc(tm.name.trim()[0]||"?").toUpperCase()}</span></div><div class="tm big">${lab[i]}</div><div class="tnwrap"><div class="tn">${esc(tm.name)}</div></div></div></div>`};
+      const h2=`<div class="teams-vs bots">${box(teams[0],0)}<div class="vs bvs" data-step="6">VS</div>${box(teams[1],1)}</div>`;
+      const bx=$("#teams-live",s.el);if(bx.dataset.h!==h2){bx.dataset.h=h2;bx.innerHTML=h2}
+      if(this.slides[this.idx]===s)this.setStep(Math.min(this.step,s.steps),true);return}
     const html=!teams.length?`<div class="lead">No teams registered yet</div>`:two?`<div class="teams-vs">${card(teams[0],0)}<div class="vs pop-in" data-step="4">VS</div>${card(teams[1],1)}</div>`:`<div class="teams-grid">${teams.map(card).join("")}</div>`;
     const box=$("#teams-live",s.el);if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html}
     if(this.slides[this.idx]===s)this.setStep(Math.min(this.step,s.steps),true);
@@ -1045,9 +1071,30 @@ const Sfx={
     const bass={0:130.81,6:146.83,12:130.81,16:174.61,19:174.61,22:130.81};
     tune.forEach(([f,d],i)=>{this.brass(c,out,t,[f],d*b*.92);if(bass[i])this.brass(c,out,t,[bass[i]/2*2],Math.min(2,d*b*2));t+=d*b});
     setTimeout(()=>launchConfetti(300),(t-c.currentTime)*1000)},
+  boom(delay=0){const c=this.ac();if(!c)return;const out=this.master(c,.7),t=c.currentTime+.02+delay;
+    const s=c.createBufferSource();s.buffer=this.noiseBuf;const f=c.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(1400,t);f.frequency.exponentialRampToValueAtTime(120,t+.6);
+    const g=c.createGain();g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);s.connect(f).connect(g).connect(out);s.start(t,Math.random());s.stop(t+1);
+    for(let x=.15;x<1.3;x+=.03+Math.random()*.05)this.hit(c,out,t+x,.18*(1.3-x),.03,3500+Math.random()*3000)},
+  applause(secs=5){const c=this.ac();if(!c)return;const out=this.master(c,.55),t0=c.currentTime+.05;
+    for(let x=0;x<secs;x+=.008){const env=Math.min(1,x/.6)*Math.min(1,(secs-x)/1.6);if(Math.random()<.55)this.hit(c,out,t0+x,.22*env*(.5+Math.random()*.5),.035,900+Math.random()*2200)}
+    [0,.9,2.1].forEach(d=>{if(d>secs-1)return;const t=t0+d+Math.random()*.3,o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type="sawtooth";o.frequency.setValueAtTime(380+Math.random()*120,t);o.frequency.exponentialRampToValueAtTime(900+Math.random()*200,t+.35);o.frequency.exponentialRampToValueAtTime(600,t+.8);
+      f.type="bandpass";f.frequency.value=1100;f.Q.value=1.5;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+.08);g.gain.linearRampToValueAtTime(.0001,t+.85);o.connect(f).connect(g).connect(out);o.start(t);o.stop(t+.9)})},
   toggle(){this.muted=!this.muted;lsSet("xmas-sfx-muted",this.muted);toast(this.muted?"Sound effects off":"Sound effects on")}
 };
 function animateNum(el,from,to,dur){const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/dur);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+const Fireworks={
+  run:false,until:0,
+  show(secs=5){let c=$("#fireworks");if(!c){c=document.createElement("canvas");c.id="fireworks";document.body.appendChild(c)}
+    c.width=innerWidth;c.height=innerHeight;this.c=c;this.ctx=c.getContext("2d");this.until=performance.now()+secs*1000;this.next=0;if(!this.run){this.run=true;this.ps=[];this.rk=[];requestAnimationFrame(t=>this.tick(t))}},
+  tick(t){const c=this.c,x=this.ctx,W=c.width,H=c.height,cols=["#FFD76A","#E0475B","#4FC3F7","#7CD36B","#F48FB1","#FFFFFF","#E8B547"];
+    if(t<this.until&&t>this.next){this.next=t+260+Math.random()*420;this.rk.push({x:W*(.12+Math.random()*.76),y:H,vx:(Math.random()-.5)*2,vy:-(H*.014+Math.random()*H*.006),ty:H*(.15+Math.random()*.35),c:cols[Math.random()*cols.length|0]})}
+    x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,.22)";x.fillRect(0,0,W,H);x.globalCompositeOperation="lighter";
+    this.rk=this.rk.filter(r=>{r.x+=r.vx;r.y+=r.vy;r.vy*=.985;x.fillStyle="#fff8d0";x.fillRect(r.x-2,r.y-2,4,8);
+      if(r.y<=r.ty||r.vy>-1){const n=70+Math.random()*50,sp=2+Math.random()*4.5;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=sp*(.3+Math.random()*.7);this.ps.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.008+Math.random()*.012,c:Math.random()<.2?"#fff":r.c})}Sfx.boom();return false}return true});
+    this.ps=this.ps.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.05;p.l-=p.d;if(p.l<=0)return false;x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.4,0,7);x.fill();return true});
+    x.globalAlpha=1;x.globalCompositeOperation="source-over";
+    if(t<this.until||this.rk.length||this.ps.length)requestAnimationFrame(tt=>this.tick(tt));else{this.run=false;x.clearRect(0,0,W,H)}}
+};
 function launchConfetti(count=360){
   const c=$("#confetti"),ctx=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
   const cols=["#E8B547","#F3D58C","#FFFFFF","#C2185B","#7A1631","#FBF5EA"];
